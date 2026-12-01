@@ -1,0 +1,5 @@
+**
+!agenda_myges/
+!agenda_myges/**
+!requirements.txt
+agenda_myges/**/__pycache__/

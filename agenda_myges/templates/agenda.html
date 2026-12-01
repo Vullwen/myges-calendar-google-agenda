@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='agenda.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<header class="site-header">
+  <div class="page-width header-inner">
+    <a class="brand" id="agenda-home" href="{{ url_for('index') }}">
+      <img class="brand-icon" src="{{ url_for('static', filename='icon-192.png') }}" alt="" width="36" height="36">
+      <span>Agenda MyGES</span>
+    </a>
+    <form action="{{ url_for('logout') }}" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="quiet-button" type="submit">Se déconnecter</button>
+    </form>
+  </div>
+</header>
+
+<main class="page-width agenda-main" id="agenda" data-planning-url="{{ url_for('planning') }}">
+  <div class="title-row">
+    <div>
+      <p class="today-label" id="today-label"></p>
+      <h1>Mon planning</h1>
+    </div>
+    <button class="quiet-button today-button" id="today" type="button">Aujourd’hui</button>
+  </div>
+
+  <div class="agenda-grid">
+    <section class="week-panel" aria-label="Planning de la semaine">
+      <header class="week-header">
+        <h2 id="week-range"></h2>
+        <div class="week-navigation">
+          <button type="button" class="arrow-button" id="previous" aria-label="Semaine précédente">‹</button>
+          <button type="button" class="arrow-button" id="next" aria-label="Semaine suivante">›</button>
+        </div>
+      </header>
+      <div class="week-days" id="week-days" role="group" aria-label="Jour du planning"></div>
+      <div class="day-content">
+        <div class="day-header" aria-live="polite">
+          <h2 id="day-heading"></h2>
+          <span id="day-count"></span>
+        </div>
+        <ul class="lesson-list" id="lesson-list"></ul>
+        <p class="empty-state" id="empty-state" hidden></p>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <section class="next-panel" aria-labelledby="upcoming-title">
+        <h2 id="upcoming-title">À suivre</h2>
+        <div id="upcoming"></div>
+      </section>
+      <div class="sync-status" id="sync-status" role="status">Chargement du planning…</div>
+    </aside>
+  </div>
+</main>
+
+<template id="lesson-template">
+  <li class="lesson">
+    <div class="lesson-clock">
+      <time class="lesson-start"></time>
+      <time class="lesson-end"></time>
+    </div>
+    <div class="lesson-body">
+      <h3></h3>
+      <p class="lesson-location" hidden></p>
+      <p class="lesson-meta" hidden></p>
+      <details class="lesson-details" hidden><summary>Détails</summary><p></p></details>
+    </div>
+  </li>
+</template>
+{% endblock %}

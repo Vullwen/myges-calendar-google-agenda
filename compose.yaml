@@ -1,0 +1,56 @@
+x-app: &app
+  image: agenda-myges-local
+  build: .
+  init: true
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *app
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?Renseigne APP_PASSWORD dans .env}
+      AGENDA_DB: /data/agenda.sqlite3
+    volumes:
+      - agenda_data:/data
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "agenda_myges", "sync"]
+    environment:
+      AGENDA_DB: /data/agenda.sqlite3
+      MYGES_USERNAME: ${MYGES_USERNAME:?Renseigne MYGES_USERNAME dans .env}
+      MYGES_PASSWORD: ${MYGES_PASSWORD:?Renseigne MYGES_PASSWORD dans .env}
+      GOOGLE_CALENDAR_ID: ${GOOGLE_CALENDAR_ID:-}
+      GOOGLE_KEY_FILE: /run/myges/google-service-account.json
+      MYGES_PAST_DAYS: ${MYGES_PAST_DAYS:-14}
+      MYGES_FUTURE_DAYS: ${MYGES_FUTURE_DAYS:-120}
+      SYNC_INTERVAL_MINUTES: ${SYNC_INTERVAL_MINUTES:-15}
+    volumes:
+      - agenda_data:/data
+      - type: bind
+        source: ./secrets
+        target: /run/myges
+        read_only: true
+        bind:
+          create_host_path: false
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["caddy"]
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  agenda_data:
+  caddy_data:
+  caddy_config:

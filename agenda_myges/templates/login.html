@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="login-layout">
+  <section class="login-panel">
+    <img class="brand-icon" src="{{ url_for('static', filename='icon-192.png') }}" alt="" width="50" height="50">
+    <h1>Agenda MyGES</h1>
+    <p>Connecte-toi pour ouvrir ton emploi du temps.</p>
+    <form action="{{ url_for('login') }}" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="password">Mot de passe de l’app</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+      <button class="primary-button" type="submit">Ouvrir mon agenda <span aria-hidden="true">→</span></button>
+    </form>
+  </section>
+</main>
+{% endblock %}

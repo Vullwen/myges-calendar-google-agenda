@@ -1,0 +1,24 @@
+# Configuration locale et identifiants
+.env
+.env.*
+!.env.example
+secrets/
+*service-account*.json
+*.key
+*.pem
+
+# Données locales
+/data/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
