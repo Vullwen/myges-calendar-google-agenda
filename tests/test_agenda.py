@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from copy import deepcopy
 from dataclasses import replace
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from agenda_myges.google_calendar import Calendar, CalendarError, RESERVATION, reconcile
 from agenda_myges.myges import Lesson, MygesError, read_lessons
@@ -136,6 +138,34 @@ class StoreTests(unittest.TestCase):
         logout_token = re.search(rb'name="csrf" value="([^"]+)"', client.get("/").data)[1].decode()
         self.assertEqual(client.post("/deconnexion", data={"csrf": logout_token}).status_code, 303)
         self.assertEqual(client.get("/api/planning").status_code, 401)
+
+    def test_consulting_the_agenda_renews_the_session_for_thirty_days(self):
+        app = create_app(db_path=self.store.path, password="mot-de-passe-de-test")
+        client = app.test_client()
+        login_time = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        expiry = timedelta(days=30)
+        with (
+            patch("flask.sessions.datetime", wraps=datetime) as clock,
+            patch("itsdangerous.timed.TimestampSigner.get_timestamp") as timestamp,
+        ):
+            clock.now.return_value = login_time
+            timestamp.return_value = int(login_time.timestamp())
+            token = re.search(rb'name="csrf" value="([^"]+)"', client.get("/").data)[1].decode()
+            client.post("/connexion", data={"csrf": token, "password": "mot-de-passe-de-test"})
+            self.assertEqual(client.get_cookie("agenda_session").expires, login_time + expiry)
+            client.get("/")
+
+            for days, route in ((10, "/"), (35, "/api/planning")):
+                consultation = login_time + timedelta(days=days)
+                clock.now.return_value = consultation
+                timestamp.return_value = int(consultation.timestamp())
+                self.assertEqual(client.get(route).status_code, 200)
+                self.assertEqual(client.get_cookie("agenda_session").expires, consultation + expiry)
+
+            after_expiry = login_time + timedelta(days=66)
+            clock.now.return_value = after_expiry
+            timestamp.return_value = int(after_expiry.timestamp())
+            self.assertEqual(client.get("/api/planning").status_code, 401)
 
     def test_mobile_app_works_under_a_reverse_proxy_path(self):
         app = create_app(db_path=self.store.path, password="mot-de-passe-de-test", prefix="/myges")

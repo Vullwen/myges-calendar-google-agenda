@@ -65,6 +65,7 @@ def create_app(*, db_path=None, password=None, secure_cookie=True, prefix=None):
     def index():
         if not session.get("authenticated"):
             return render_template("login.html", error="", csrf=csrf_token())
+        session.modified = True
         return render_template("agenda.html", csrf=csrf_token())
 
     @app.post("/connexion")
@@ -87,6 +88,7 @@ def create_app(*, db_path=None, password=None, secure_cookie=True, prefix=None):
     def planning():
         if not session.get("authenticated"):
             return jsonify(error="Connexion requise"), 401
+        session.modified = True
         snapshot = store.latest()
         if snapshot is None:
             return jsonify(fetched_at=None, start=None, end=None, lessons=[])
