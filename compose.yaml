@@ -10,6 +10,9 @@ services:
     environment:
       APP_PASSWORD: ${APP_PASSWORD:?Renseigne APP_PASSWORD dans .env}
       AGENDA_DB: /data/agenda.sqlite3
+      MALLOC_ARENA_MAX: "2"
+      MALLOC_TRIM_THRESHOLD_: "131072"
+    mem_limit: 256m
     volumes:
       - agenda_data:/data
 
@@ -25,6 +28,9 @@ services:
       MYGES_PAST_DAYS: ${MYGES_PAST_DAYS:-14}
       MYGES_FUTURE_DAYS: ${MYGES_FUTURE_DAYS:-120}
       SYNC_INTERVAL_MINUTES: ${SYNC_INTERVAL_MINUTES:-15}
+      MALLOC_ARENA_MAX: "2"
+      MALLOC_TRIM_THRESHOLD_: "131072"
+    mem_limit: 256m
     volumes:
       - agenda_data:/data
       - type: bind
