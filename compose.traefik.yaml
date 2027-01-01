@@ -1,17 +1,25 @@
 services:
   web:
-    environment:
-      APP_PREFIX: /myges
     networks:
-      - default
-      - traefik
+      default: {}
+      traefik:
+        ipv4_address: 172.18.0.11
     labels:
       traefik.enable: "true"
       traefik.docker.network: traefik
-      traefik.http.routers.agenda-myges.rule: 'Host(`${APP_DOMAIN:?Renseigne APP_DOMAIN dans .env}`) && (Path(`/myges`) || PathPrefix(`/myges/`))'
+      traefik.http.routers.agenda-myges.rule: 'Host(`${APP_DOMAIN:?Renseigne APP_DOMAIN dans .env}`)'
       traefik.http.routers.agenda-myges.entrypoints: websecure
       traefik.http.routers.agenda-myges.tls.certresolver: myresolver
+      traefik.http.routers.agenda-myges.service: agenda-myges
       traefik.http.services.agenda-myges.loadbalancer.server.port: "8000"
+      traefik.http.routers.agenda-myges-legacy.rule: 'Host(`${APP_LEGACY_DOMAIN:-${APP_DOMAIN}}`) && (Path(`/myges`) || PathPrefix(`/myges/`))'
+      traefik.http.routers.agenda-myges-legacy.entrypoints: websecure
+      traefik.http.routers.agenda-myges-legacy.tls.certresolver: myresolver
+      traefik.http.routers.agenda-myges-legacy.service: noop@internal
+      traefik.http.routers.agenda-myges-legacy.middlewares: agenda-myges-legacy
+      traefik.http.middlewares.agenda-myges-legacy.redirectregex.regex: '^https://[^/]+/myges(?:/([^?]*))?(\?.*)?$$'
+      traefik.http.middlewares.agenda-myges-legacy.redirectregex.replacement: 'https://${APP_DOMAIN}/$${1}$${2}'
+      traefik.http.middlewares.agenda-myges-legacy.redirectregex.permanent: "true"
 
 networks:
   traefik:
